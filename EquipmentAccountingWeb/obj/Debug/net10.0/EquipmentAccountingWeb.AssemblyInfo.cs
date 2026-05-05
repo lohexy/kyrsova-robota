@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EquipmentAccountingWeb")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dfbfac391b57766cc437a91c9369f8fe9a505f48")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ab8a9a6e328fc67e5307330c1c267169f16bd529")]
 [assembly: System.Reflection.AssemblyProductAttribute("EquipmentAccountingWeb")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EquipmentAccountingWeb")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

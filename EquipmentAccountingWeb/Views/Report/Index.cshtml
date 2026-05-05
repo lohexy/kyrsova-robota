@@ -1,0 +1,312 @@
+@model IEnumerable<EquipmentAccountingWeb.Models.Equipment>
+@{
+    ViewData["Title"] = "Звіти та статистика";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">📊 Аналітика та звіти</h2>
+        <p class="text-muted mb-0">Дані актуальні на: <strong>@DateTime.Now.ToString("dd.MM.yyyy HH:mm")</strong></p>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-4 g-3 mb-4">
+    <div class="col">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-row p-0">
+            <div class="bg-primary bg-opacity-10 d-flex justify-content-center align-items-center" style="width: 85px; flex-shrink: 0;">
+                <i class="bi bi-laptop fs-2 text-primary"></i>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center flex-grow-1">
+                <h3 class="fw-bold mb-0 text-dark">@ViewBag.TotalCount</h3>
+                <span class="text-muted mb-2" style="font-size: 0.8rem;">Всього обладнання</span>
+                @if (ViewBag.AddedThisMonth > 0)
+{
+    <span class="text-success fw-bold" style="font-size: 0.75rem;">+@ViewBag.AddedThisMonth за цей місяць</span>
+}
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-row p-0">
+            <div class="bg-success bg-opacity-10 d-flex justify-content-center align-items-center" style="width: 85px; flex-shrink: 0;">
+                <i class="bi bi-clipboard-check fs-2 text-success"></i>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center flex-grow-1">
+                <h3 class="fw-bold mb-0 text-dark">@ViewBag.ActiveCount</h3>
+                <span class="text-muted mb-2" style="font-size: 0.8rem;">Справне обладнання</span>
+                <span class="text-success fw-bold" style="font-size: 0.75rem;">@(ViewBag.TotalCount > 0 ? (ViewBag.ActiveCount * 100 / ViewBag.TotalCount) : 0)% від загальної кількості</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-row p-0">
+            <div class="bg-warning bg-opacity-10 d-flex justify-content-center align-items-center" style="width: 85px; flex-shrink: 0;">
+                <i class="bi bi-wrench-adjustable fs-2 text-warning"></i>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center flex-grow-1">
+                <h3 class="fw-bold mb-0 text-dark">@ViewBag.InRepairCount</h3>
+                <span class="text-muted mb-2" style="font-size: 0.8rem;">На ремонті</span>
+                <span class="text-secondary fw-bold" style="font-size: 0.75rem;">@(ViewBag.TotalCount > 0 ? (ViewBag.InRepairCount * 100 / ViewBag.TotalCount) : 0)% від загальної кількості</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-row p-0">
+            <div class="bg-danger bg-opacity-10 d-flex justify-content-center align-items-center" style="width: 85px; flex-shrink: 0;">
+                <i class="bi bi-exclamation-circle fs-2 text-danger"></i>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center flex-grow-1">
+                <h3 class="fw-bold mb-0 text-dark">@ViewBag.WrittenOffCount</h3>
+                <span class="text-muted mb-2" style="font-size: 0.8rem;">Несправне (Списане)</span>
+                <span class="text-secondary fw-bold" style="font-size: 0.75rem;">@(ViewBag.TotalCount > 0 ? (ViewBag.WrittenOffCount * 100 / ViewBag.TotalCount) : 0)% від загальної кількості</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
+            <h5 class="fw-bold mb-3">📥 Експорт даних</h5>
+            <p class="text-muted small">Відмітьте потрібні параметри. Всі типи та статуси вибрані за замовчуванням.</p>
+            
+            <form asp-action="ExportFilteredCsv" method="get">
+                
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Дата з</label>
+                        <input type="date" name="startDate" class="form-control rounded-3">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Дата по</label>
+                        <input type="date" name="endDate" class="form-control rounded-3">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-secondary">За статусом:</label>
+                    <div class="bg-white border rounded-3 p-2 shadow-sm">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="statusFilter" value="Active" id="stActive" checked>
+                            <label class="form-check-label" for="stActive">🟢 Справні</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="statusFilter" value="InRepair" id="stRepair" checked>
+                            <label class="form-check-label" for="stRepair">🟡 В ремонті</label>
+                        </div>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" name="statusFilter" value="WrittenOff" id="stWritten" checked>
+                            <label class="form-check-label" for="stWritten">🔴 Списані</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-secondary">За аудиторією:</label>
+                    <div class="dropdown">
+                        <button class="btn btn-white border w-100 text-start d-flex justify-content-between align-items-center shadow-sm" type="button" id="dropdownRooms" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                            <span id="dropdownRoomsText">Всі аудиторії</span>
+                            <span class="dropdown-toggle"></span>
+                        </button>
+                        
+                        <ul class="dropdown-menu w-100 shadow custom-scrollbar p-2" aria-labelledby="dropdownRooms" style="max-height: 250px; overflow-y: auto;">
+                            <li>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="room_all" checked>
+                                    <label class="form-check-label fw-bold" for="room_all">Всі аудиторії</label>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider mb-2"></li>
+                            
+                            @if (ViewBag.Classrooms != null) {
+                                foreach (var room in ViewBag.Classrooms) {
+                                    <li>
+                                        <div class="form-check">
+                                            <input class="form-check-input room-checkbox" type="checkbox" name="classroomFilter" value="@room" id="room_@room">
+                                            <label class="form-check-label" style="cursor: pointer;" for="room_@room">Аудиторія @room</label>
+                                        </div>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-secondary">За типом:</label>
+                    <div class="bg-white border rounded-3 p-2 shadow-sm">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="typeFilter" value="Computer" id="tComp" checked>
+                            <label class="form-check-label" for="tComp">💻 Комп'ютери</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="typeFilter" value="Laptop" id="tLap" checked>
+                            <label class="form-check-label" for="tLap">💻 Ноутбуки</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="typeFilter" value="Printer" id="tPrint" checked>
+                            <label class="form-check-label" for="tPrint">🖨️ Принтери</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="typeFilter" value="Projector" id="tProj" checked>
+                            <label class="form-check-label" for="tProj">📽️ Проектори</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="typeFilter" value="TV" id="tTV" checked>
+                            <label class="form-check-label" for="tTV">📺 Монітори / ТВ</label>
+                        </div>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" name="typeFilter" value="Other" id="tOther" checked>
+                            <label class="form-check-label" for="tOther">📦 Інше</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold shadow-sm py-2">
+                    <i class="bi bi-file-earmark-excel me-2"></i> Створити звіт
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <div class="row h-100 align-items-center">
+                <div class="col-md-5 text-center">
+                    <h6 class="fw-bold mb-3">Розподіл за статусами</h6>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="reportStatusChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <h6 class="fw-bold mb-3 text-center">Топ аудиторій за кількістю обладнання</h6>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="reportRoomsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <h5 class="fw-bold mb-4">Попередній перегляд (Всі дані)</h5>
+    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+        <table class="table table-hover align-middle">
+            <thead class="table-light text-secondary sticky-top">
+                <tr>
+                    <th>Інв. №</th>
+                    <th>Назва</th>
+                    <th>Аудиторія</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@item.InventoryNumber</td>
+                        <td class="fw-bold">@item.Name</td>
+                        <td>@(string.IsNullOrEmpty(item.ClassroomNumber) ? "—" : item.ClassroomNumber)</td>
+                        <td>
+                            @if (item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.Active) {
+                                <span class="badge bg-success-subtle text-success px-2 rounded-pill">Справне</span>
+                            } else if (item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.InRepair) {
+                                <span class="badge bg-warning-subtle text-warning px-2 rounded-pill">Ремонт</span>
+                            } else {
+                                <span class="badge bg-danger-subtle text-danger px-2 rounded-pill">Списано</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .bg-success-subtle { background-color: #d1e7dd; }
+    .bg-warning-subtle { background-color: #fff3cd; }
+    .bg-danger-subtle { background-color: #f8d7da; }
+    
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctxStatus = document.getElementById('reportStatusChart').getContext('2d');
+        new Chart(ctxStatus, {
+            type: 'doughnut',
+            data: {
+                labels: ['Справні', 'В ремонті', 'Списані'],
+                datasets: [{
+                    data: [@ViewBag.ActiveCount, @ViewBag.InRepairCount, @ViewBag.WrittenOffCount],
+                    backgroundColor: ['#198754', '#ffc107', '#dc3545'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '60%' }
+        });
+
+        const allCheckbox = document.getElementById('room_all');
+        const roomCheckboxes = document.querySelectorAll('.room-checkbox');
+        const btnText = document.getElementById('dropdownRoomsText');
+
+        allCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                roomCheckboxes.forEach(cb => cb.checked = false);
+                btnText.textContent = 'Всі аудиторії';
+            } else {
+                this.checked = true;
+            }
+        });
+
+        roomCheckboxes.forEach(cb => {
+            cb.addEventListener('change', function() {
+                const selected = document.querySelectorAll('.room-checkbox:checked');
+                
+                if (selected.length > 0) {
+                    allCheckbox.checked = false;
+                    
+                    if (selected.length === 1) {
+                        btnText.textContent = `Аудиторія ${selected[0].value}`;
+                    } else {
+                        btnText.textContent = `Вибрано: ${selected.length}`;
+                    }
+                } else {
+                    allCheckbox.checked = true;
+                    btnText.textContent = 'Всі аудиторії';
+                }
+            });
+        });
+
+        const ctxRooms = document.getElementById('reportRoomsChart').getContext('2d');
+        new Chart(ctxRooms, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(ViewBag.ChartRooms ?? new string[]{})),
+                datasets: [{
+                    label: 'Кількість пристроїв',
+                    data: @Html.Raw(Json.Serialize(ViewBag.ChartCounts ?? new int[]{})),
+                    backgroundColor: '#0d6efd',
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    </script>
+}

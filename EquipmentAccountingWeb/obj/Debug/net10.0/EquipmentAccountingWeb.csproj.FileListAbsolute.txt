@@ -21,7 +21,6 @@ C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\rjsm
 C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\scopedcss\bundle\EquipmentAccountingWeb.styles.css
 C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\scopedcss\projectbundle\EquipmentAccountingWeb.bundle.scp.css
-C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\compressed\w0do5ebr3d-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\compressed\ck5zi3zhtl-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\compressed\1492o03t6r-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\compressed\hq1b3twra4-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -95,3 +94,15 @@ C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\refi
 C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\EquipmentAccountingWeb.pdb
 C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\EquipmentAccountingWeb.genruntimeconfig.cache
 C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\ref\EquipmentAccountingWeb.dll
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\bin\Debug\net10.0\ClosedXML.dll
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\bin\Debug\net10.0\ClosedXML.Parser.dll
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\bin\Debug\net10.0\DocumentFormat.OpenXml.dll
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\bin\Debug\net10.0\DocumentFormat.OpenXml.Framework.dll
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\bin\Debug\net10.0\ExcelNumberFormat.dll
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\bin\Debug\net10.0\RBush.dll
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\bin\Debug\net10.0\SixLabors.Fonts.dll
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\bin\Debug\net10.0\System.IO.Packaging.dll
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\EquipmentAccountingWeb.csproj.AssemblyReference.cache
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\Equipmen.6A37EAA0.Up2Date
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\obj\Debug\net10.0\compressed\w0do5ebr3d-{0}-1sep4w8mwr-1sep4w8mwr.gz
+C:\Users\andriy\Documents\kyrsova2\EquipmentAccountingWeb\bin\Debug\net10.0\inventory_persistence.json

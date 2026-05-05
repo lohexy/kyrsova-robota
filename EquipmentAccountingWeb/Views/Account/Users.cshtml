@@ -3,12 +3,21 @@
 <div class="container mt-4">
     <div class="card shadow-sm">
         <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-    <h4 class="mb-0">👥 Управління доступом</h4>
-    <div>
-        <a asp-action="CreateUser" class="btn btn-sm btn-success me-2">➕ Додати користувача</a>
-        <span class="badge bg-primary">Режим: Адмін</span>
-    </div>
-</div>
+            <h4 class="mb-0"> Управління доступом</h4>
+            <div>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Create" class="btn btn-primary rounded-pill">
+                        <i class="bi bi-person-plus me-2"></i> Додати користувача
+                    </a>
+                    <span class="badge bg-primary">Режим: Адмін</span>
+                }
+                else 
+                {
+                    <span class="badge bg-secondary">Режим: Перегляд</span>
+                }
+            </div>
+        </div>
         <div class="card-body">
             <table class="table table-hover align-middle">
                 <thead class="table-light">
@@ -16,19 +25,32 @@
                         <th>Логін</th>
                         <th>Повне ім'я</th>
                         <th>Поточна роль</th>
-                        <th class="text-center">Дії</th>
+                        @if (User.IsInRole("Admin")) { <th class="text-center">Дії</th> }
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var user in Model)
-                    {
-                        <tr>
-                            <td><strong>@user.Login</strong></td>
-                            <td>@user.FullName</td>
-                            <td>
-                               
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td><strong>@user.Login</strong></td>
+                        <td>@user.FullName</td>
+                        <td>
+                            @if (user.Role.ToString() == "Admin")
+                            {
+                                <span class="badge bg-danger">Адміністратор</span>
+                            }
+                            else if (user.Role.ToString() == "ResponsiblePerson")
+                            {
+                                <span class="badge bg-warning text-dark">МВО (Редактор)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-info text-dark">Викладач (Гість)</span>
+                            }
+                        </td>
+                        @if (User.IsInRole("Admin"))
+                        {
                             <td class="text-center">
-                                @* Якщо це сам адмін, краще не давати йому випадково змінити свою ж роль *@
                                 @if (user.Login != User.FindFirst("Login")?.Value)
                                 {
                                     <a asp-action="EditUser" asp-route-login="@user.Login" class="btn btn-sm btn-outline-primary">✏️ Редагувати</a>
@@ -38,8 +60,9 @@
                                     <span class="text-muted small">Це ви</span>
                                 }
                             </td>
-                        </tr>
-                    }
+                        }
+                    </tr>
+                }
                 </tbody>
             </table>
             <div class="mt-3">

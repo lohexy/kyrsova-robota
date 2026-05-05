@@ -1,57 +1,71 @@
 @model IEnumerable<EquipmentAccountingWeb.Models.Equipment>
-@using System.Security.Claims
+@{
+    ViewData["Title"] = "Реєстр обладнання";
+}
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Реєстр обладнання аудиторій</h2>
-        <div class="text-end">
-            <span class="badge bg-info text-dark">👤 @User.Identity.Name</span>
-            <a asp-controller="Account" asp-action="Logout" class="btn btn-sm btn-outline-danger ms-2">Вихід</a>
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <h2 class="fw-bold mb-4">📋 Реєстр обладнання аудиторій</h2>
+
+    <div class="row mb-3 align-items-center">
+        <div class="col-md-3">
+            @if (User.IsInRole("Admin") || User.IsInRole("ResponsiblePerson")) {
+                <a asp-controller="Equipment" asp-action="AddEquipment" class="btn btn-success w-100 fw-bold rounded-pill">
+                    ➕ Додати майно
+                </a>
+            }
+        </div>
+
+        <div class="col-md-9">
+            <form asp-action="Index" method="get" class="d-flex">
+                <input type="text" name="searchString" value="@ViewData["CurrentSearch"]" 
+                       class="form-control me-2 border-2 rounded-pill" 
+                       placeholder="Пошук (назва, номер, аудиторія)..." />
+                
+                <select name="statusFilter" class="form-select me-2 border-2 rounded-pill" style="max-width: 180px;">
+                    <option value="">Всі статуси</option>
+                    <option value="Active" selected="@(ViewData["CurrentFilter"]?.ToString() == "Active")">В роботі</option>
+                    <option value="InRepair" selected="@(ViewData["CurrentFilter"]?.ToString() == "InRepair")">В ремонті</option>
+                    <option value="WrittenOff" selected="@(ViewData["CurrentFilter"]?.ToString() == "WrittenOff")">Списане</option>
+                </select>
+
+                <button type="submit" class="btn btn-dark px-4 fw-bold rounded-pill">Знайти</button>
+                <a asp-action="Index" class="btn btn-outline-secondary ms-2 rounded-pill">❌</a>
+            </form>
         </div>
     </div>
 
-    @if (User.IsInRole("Admin") || User.IsInRole("ResponsiblePerson")) {
-    <div class="mb-3">
-        <a asp-controller="Equipment" asp-action="AddEquipment" class="btn btn-success">
-            ➕ Додати нове майно
-        </a>
-    </div>
-}
-
-    <table class="table table-hover shadow-sm">
-        <thead class="table-dark">
-            <tr>
-                <th>Інв. номер</th>
-                <th>Назва</th>
-                <th>Аудиторія</th>
-                <th>Статус</th>
-                <th>Дії</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model) {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
                 <tr>
-                    <td>@item.InventoryNumber</td>
-                    <td>@item.Name</td>
-                    <td>@item.ClassroomNumber</td>
-                    <td>
-                        <span class="badge @(item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.Active ? "bg-success" : "bg-warning")">
-                            @item.Status
-                        </span>
-                    </td>
-                    <td>
-                        @if (User.IsInRole("Admin") || User.IsInRole("ResponsiblePerson")) {
-                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">📝 Редагувати</a>
-                        } else {
-                            <span class="text-muted small">Тільки перегляд</span>
-                        }
-                    </td>
+                    <th>Інв. номер</th>
+                    <th>Назва</th>
+                    <th>Аудиторія</th>
+                    <th>Статус</th>
+                    <th class="text-center">Дії</th>
                 </tr>
-            }
-        </tbody>
-    </table>
-
-    <div class="mt-4">
-        <a asp-action="ExportExcel" class="btn btn-outline-primary">Експорт в Excel (CSV)</a>
+            </thead>
+            <tbody>
+                @foreach (var item in Model) {
+                    <tr>
+                        <td class="fw-bold">@item.InventoryNumber</td>
+                        <td>@item.Name</td>
+                        <td><span class="badge bg-light text-dark border">@item.ClassroomNumber</span></td>
+                        <td>
+                            @if (item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.Active) {
+                                <span class="badge bg-success-subtle text-success px-3">В роботі</span>
+                            } else if (item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.InRepair) {
+                                <span class="badge bg-warning-subtle text-warning px-3">В ремонті</span>
+                            } else {
+                                <span class="badge bg-danger-subtle text-danger px-3">Списане</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Редагувати</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>

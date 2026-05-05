@@ -44,8 +44,13 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Home");
     }
 
+    [AllowAnonymous]
+    public IActionResult AccessDenied()
+    {
+        return Content("У вас немає прав для перегляду цієї сторінки. Зверніться до адміністратора."); 
+    }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin, ResponsiblePerson")]
     public IActionResult Users() 
     {
         return View(_db.Users);
@@ -93,7 +98,6 @@ public class AccountController : Controller
             return View(newUser);
         }
 
-        // Додаємо в базу
         _db.Users.Add(newUser);
         return RedirectToAction("Users");
     }

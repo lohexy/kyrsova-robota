@@ -1,48 +1,45 @@
-@model EquipmentAccountingWeb.Models.Equipment
-
 <div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6 text-center">
-            <h2>Додати нове обладнання</h2>
-            <hr />
+    <div class="card shadow" style="max-width: 600px; margin: auto;">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">➕ Додати нове обладнання</h4>
         </div>
-    </div>
-    
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6 shadow-sm p-5 bg-light rounded">
+        <div class="card-body">
             <form asp-action="AddEquipment" method="post">
                 
-                <div asp-validation-summary="ModelOnly" class="text-danger fw-bold mb-3"></div>
-
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Інвентарний номер</label>
-                    <input asp-for="InventoryNumber" class="form-control" required />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Назва обладнання</label>
-                    <input asp-for="Name" class="form-control" required />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Аудиторія (Кабінет)</label>
-                    <input asp-for="ClassroomNumber" class="form-control" required />
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label fw-bold">Початковий статус</label>
-                    <select asp-for="Status" class="form-select">
-                        <option value="Active">Активне (Працює)</option>
-                        <option value="InRepair">Потребує перевірки / В ремонті</option>
-                        <option value="WrittenOff">Списане</option>
+                    <label class="form-label fw-bold">Тип обладнання (інвентарний номер згенерується автоматично)</label>
+                    <select name="typePrefix" class="form-select border-success shadow-sm">
+<option value="PC">Комп'ютер (PC)</option>
+    <option value="LTP">Ноутбук (LTP)</option>
+    <option value="PRT">Принтер (PRT)</option>
+    <option value="PRJ">Проектор (PRJ)</option>
+    <option value="MON">Монітор/Телевізор (MON)</option>
+    <option value="OTH">Інше (OTH)</option>
                     </select>
-</div>
+                </div>
 
-                <div class="d-flex justify-content-center mt-4">
-                    <button type="submit" class="btn btn-success me-2">
-                        💾 Зберегти в базу
-                    </button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+                <div class="mb-3">
+                    <label class="form-label">Назва обладнання (Модель)</label>
+                    <input name="name" class="form-control" required placeholder="Наприклад: Dell Optiplex" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Аудиторія (Кабінет)</label>
+                    <input name="classroomNumber" class="form-control" required placeholder="Наприклад: 101" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Початковий статус</label>
+                    <select name="status" class="form-select">
+                        <option value="Active"> Активне (Працює)</option>
+                        <option value="InRepair"> В ремонті</option>
+                        <option value="WrittenOff"> Списане</option>
+                    </select>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <button type="submit" class="btn btn-success px-4">Зберегти в базу</button>
+                    <a href="/list" class="btn btn-outline-secondary">Скасувати</a>
                 </div>
             </form>
         </div>

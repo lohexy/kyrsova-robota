@@ -1,0 +1,93 @@
+@model IEnumerable<EquipmentAccountingWeb.Models.Equipment>
+@{
+    ViewData["Title"] = "Ремонт та обслуговування";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">🔧 Панель обслуговування</h2>
+        <p class="text-muted">Керування ремонтом та плановими перевірками техніки</p>
+    </div>
+    
+    @if (!User.IsInRole("Viewer"))
+    {
+        <a asp-action="Schedule" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm transition-hover">
+            ➕ Запланувати перевірку
+        </a>
+    }
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light text-secondary">
+                <tr>
+                    <th>Інв. №</th>
+                    <th>Назва / Аудиторія</th>
+                    <th>Статус</th>
+                    <th>Дата обслуговування</th>
+                    <th>Нотатки майстра</th>
+                    <th class="text-center">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">Немає техніки, яка потребує ремонту або перевірки.</td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    var isRepair = item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.InRepair;
+                    <tr>
+                        <td class="fw-bold text-muted">@item.InventoryNumber</td>
+                        <td>
+                            <div class="fw-bold">@item.Name</div>
+                            <small class="text-muted">Ауд. @item.ClassroomNumber</small>
+                        </td>
+                        <td>
+                            @if (isRepair) {
+                                <span class="badge bg-warning-subtle text-warning px-3 rounded-pill">В ремонті</span>
+                            } else {
+                                <span class="badge bg-success-subtle text-success px-3 rounded-pill">Справне (План)</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.NextMaintenanceDate.HasValue) {
+                                var dateColor = item.NextMaintenanceDate.Value < DateTime.Today ? "text-danger fw-bold" : "text-dark";
+                                <span class="@dateColor">@item.NextMaintenanceDate.Value.ToString("dd.MM.yyyy")</span>
+                            } else {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="text-truncate" style="max-width: 200px;" title="@item.RepairNotes">
+                                @(string.IsNullOrEmpty(item.RepairNotes) ? "—" : item.RepairNotes)
+                            </div>
+                        </td>
+                        
+                        <td class="text-center">
+@if (User.IsInRole("Admin") || User.IsInRole("ResponsiblePerson")) {
+    <div class="d-flex justify-content-center gap-2">
+        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">
+            ⚙️ Керувати
+        </a>
+
+        <a asp-action="Complete" asp-route-id="@item.Id" class="btn btn-sm btn-success rounded-pill px-3 fw-bold shadow-sm">
+            ✅ Завершити
+        </a>
+    </div>
+}
+</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .bg-success-subtle { background-color: #d1e7dd; }
+    .bg-warning-subtle { background-color: #fff3cd; }
+</style>

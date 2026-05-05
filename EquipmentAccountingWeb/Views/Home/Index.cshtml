@@ -2,42 +2,326 @@
     ViewData["Title"] = "Головна";
 }
 
-<div class="text-center mt-5">
-    <h1 class="display-4 mb-4">💻 Система обліку обладнання</h1>
+<div class="mb-4">
+    <h2 class="fw-bold mb-0">Вітаємо, @User.Identity.Name! 👋</h2>
+    <p class="text-muted">Огляд роботи системи обліку обладнання</p>
+</div>
 
-    @if (User.Identity.IsAuthenticated)
-    {
-        <div class="alert alert-success d-inline-block px-5 shadow-sm border-0" style="border-radius: 15px;">
-            <h4 class="mb-0 text-success">Вітаємо, @User.Identity.Name!</h4>
-            <small class="text-muted">Ви маєте доступ до системи</small>
-        </div>
-
-        <div class="mt-5">
-            <div class="d-flex justify-content-center gap-3">
-                <a href="/list" class="btn btn-primary btn-lg d-flex align-items-center px-4 shadow-sm">
-                    <span class="me-2">📋</span> Список обладнання
-                </a>
-
-                @if (User.IsInRole("Admin"))
-                {
-                    <a asp-controller="Account" asp-action="Users" class="btn btn-dark btn-lg d-flex align-items-center px-4 shadow-sm">
-                        <span class="me-2">👥</span> Керування користувачами
-                    </a>
-                }
-
-                <a asp-controller="Account" asp-action="Logout" class="btn btn-outline-danger btn-lg d-flex align-items-center px-4">
-                    <span class="me-2">🚪</span> Вийти
-                </a>
+<div class="row row-cols-1 row-cols-md-5 g-3 mb-4">
+    <div class="col">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-row p-0">
+            <div class="bg-primary bg-opacity-10 d-flex justify-content-center align-items-center" style="width: 85px; flex-shrink: 0;">
+                <i class="bi bi-laptop fs-2 text-primary"></i>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center flex-grow-1">
+                <h3 class="fw-bold mb-0 text-dark">@ViewBag.TotalCount</h3>
+                <span class="text-muted mb-2" style="font-size: 0.8rem;">Всього обладнання</span>
+                @if (ViewBag.AddedThisMonth > 0)
+{
+    <span class="text-success fw-bold" style="font-size: 0.75rem;">+@ViewBag.AddedThisMonth за цей місяць</span>
+}
             </div>
         </div>
-    }
-    else
-    {
-        <div class="card shadow-sm d-inline-block p-5 mt-4" style="border-radius: 20px;">
-            <p class="lead mb-4">Сесія завершена або ви ще не увійшли.</p>
-            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg px-5 shadow">
-                🔐 Увійти в систему
-            </a>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-row p-0">
+            <div class="bg-success bg-opacity-10 d-flex justify-content-center align-items-center" style="width: 85px; flex-shrink: 0;">
+                <i class="bi bi-check-circle fs-2 text-success"></i>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center flex-grow-1">
+                <h3 class="fw-bold mb-0 text-dark">@ViewBag.ActiveCount</h3>
+                <span class="text-muted mb-2" style="font-size: 0.8rem;">Справні</span>
+                <span class="text-success fw-bold" style="font-size: 0.75rem;">
+                    @(ViewBag.TotalCount > 0 ? (ViewBag.ActiveCount * 100 / ViewBag.TotalCount) : 0)% від загальної
+                </span>
+            </div>
         </div>
-    }
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-row p-0">
+            <div class="bg-warning bg-opacity-10 d-flex justify-content-center align-items-center" style="width: 85px; flex-shrink: 0;">
+                <i class="bi bi-wrench fs-2 text-warning"></i>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center flex-grow-1">
+                <h3 class="fw-bold mb-0 text-dark">@ViewBag.InRepairCount</h3>
+                <span class="text-muted mb-2" style="font-size: 0.8rem;">В ремонті</span>
+                <span class="text-warning fw-bold" style="font-size: 0.75rem;">
+                    @(ViewBag.TotalCount > 0 ? (ViewBag.InRepairCount * 100 / ViewBag.TotalCount) : 0)% від загальної
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-row p-0">
+            <div class="bg-danger bg-opacity-10 d-flex justify-content-center align-items-center" style="width: 85px; flex-shrink: 0;">
+                <i class="bi bi-exclamation-octagon fs-2 text-danger"></i>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center flex-grow-1">
+                <h3 class="fw-bold mb-0 text-dark">@ViewBag.WrittenOffCount</h3>
+                <span class="text-muted mb-2" style="font-size: 0.8rem;">Списано</span>
+                <span class="text-danger fw-bold" style="font-size: 0.75rem;">
+                    @(ViewBag.TotalCount > 0 ? (ViewBag.WrittenOffCount * 100 / ViewBag.TotalCount) : 0)% від загальної
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden d-flex flex-row p-0">
+            <div class="bg-info bg-opacity-10 d-flex justify-content-center align-items-center" style="width: 85px; flex-shrink: 0;">
+                <i class="bi bi-people fs-2 text-info"></i>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center flex-grow-1">
+                <h3 class="fw-bold mb-0 text-dark">@ViewBag.UsersCount</h3>
+                <span class="text-muted mb-2" style="font-size: 0.8rem;">Користувачі</span>
+                <span class="text-info fw-bold" style="font-size: 0.75rem;">Активні в системі</span>
+            </div>
+        </div>
+    </div>
 </div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0" id="chartTitle">Статистика обладнання</h5>
+                <select id="chartSelector" class="form-select form-select-sm border-0 bg-light fw-bold" style="width: auto;">
+                    <option value="categories">За категоріями</option>
+                    <option value="statuses">За статусами</option>
+                </select>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-md-6 position-relative d-flex justify-content-center align-items-center" style="height: 220px;">
+                    <canvas id="mainChart"></canvas>
+                    <div class="position-absolute text-center" style="pointer-events: none;">
+                        <h2 class="fw-bold mb-0">@(ViewBag.Total ?? 0)</h2>
+                        <small class="text-muted fw-semibold">Всього</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div id="customLegend"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-4">⚡ Швидкі дії</h5>
+            <div class="row g-3">
+                <div class="col-6">
+                    <a asp-controller="Equipment" asp-action="AddEquipment" class="btn btn-light w-100 py-4 rounded-4 border-0 shadow-sm transition-hover">
+                        <div class="fs-2 mb-1">➕</div>
+                        <div class="small fw-bold">Додати</div>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a asp-controller="Maintenance" asp-action="Index" class="btn btn-light w-100 py-4 rounded-4 border-0 shadow-sm transition-hover">
+                        <div class="fs-2 mb-1">🔧</div>
+                        <div class="small fw-bold">Ремонт</div>
+                    </a>
+                </div>
+                <div class="col-12">
+                    <a asp-controller="Equipment" asp-action="Index" class="btn btn-outline-primary w-100 py-3 rounded-4 border-2">
+                        🔍 Перейти до реєстру майна
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 border-start border-danger border-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0 text-danger">⚠️ Потребує уваги</h5>
+                <span class="badge bg-danger rounded-pill">Недоступно</span>
+            </div>
+            <div class="list-group list-group-flush">
+                @if (ViewBag.ProblemItems != null && ((IEnumerable<dynamic>)ViewBag.ProblemItems).Any()) {
+                    @foreach (var item in ViewBag.ProblemItems) {
+                        <div class="list-group-item px-0 border-0 mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0 fw-bold">@item.Name</h6>
+                                    <small class="text-muted">Ауд. @item.ClassroomNumber | @item.InventoryNumber</small>
+                                </div>
+                                <span class="badge @(item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.InRepair ? "bg-warning text-dark" : "bg-danger") px-3 rounded-pill">
+                                    @(item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.InRepair ? "В ремонті" : "Списано")
+                                </span>
+                            </div>
+                        </div>
+                    }
+                } else {
+                    <div class="text-center py-4 text-muted small">🎉 Все обладнання справне</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 border-start border-primary border-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0 text-primary">📅 План обслуговування</h5>
+                <span class="badge bg-primary rounded-pill">Заплановано</span>
+            </div>
+            <div class="list-group list-group-flush">
+                @if (ViewBag.UpcomingMaintenance != null && ((IEnumerable<EquipmentAccountingWeb.Models.Equipment>)ViewBag.UpcomingMaintenance).Any()) {
+                    @foreach (EquipmentAccountingWeb.Models.Equipment item in ViewBag.UpcomingMaintenance) {
+                        var daysLeft = (item.NextMaintenanceDate.Value - DateTime.Today).Days;
+                        <div class="list-group-item px-0 border-0 mb-2 d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-light rounded-3 p-2 me-3 text-center border" style="min-width: 50px;">
+                                    <small class="d-block text-uppercase fw-bold" style="font-size: 0.6rem;">@item.NextMaintenanceDate.Value.ToString("MMM")</small>
+                                    <span class="fw-bold">@item.NextMaintenanceDate.Value.ToString("dd")</span>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">@item.Name</h6>
+                                    <small class="text-muted">@item.InventoryNumber</small>
+                                </div>
+                            </div>
+                            <span class="badge @(daysLeft <= 3 ? "bg-warning-subtle text-warning" : "bg-primary-subtle text-primary") rounded-pill">
+                                @(daysLeft == 0 ? "Сьогодні" : "Через " + daysLeft + " дн.")
+                            </span>
+                        </div>
+                    }
+                } else {
+                    <div class="text-center py-4 text-muted small">🏖️ Роботи не заплановані</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0">🕒 Останні дії</h5>
+        <a asp-controller="Activity" asp-action="Index" class="text-decoration-none small">Переглянути всі</a>
+    </div>
+
+    <div class="position-relative ms-2">
+        <div class="position-absolute top-0 bottom-0 start-0 border-start border-2 ms-2" style="border-color: #e9ecef !important;"></div>
+
+        @if (ViewBag.RecentActivities != null && ((IEnumerable<EquipmentAccountingWeb.Models.ActivityLog>)ViewBag.RecentActivities).Any())
+        {
+            foreach (var log in ViewBag.RecentActivities)
+            {
+                string colorClass = log.Action == "Нове обладнання" ? "bg-success" :
+                                    log.Action == "Зміна статусу" ? "bg-warning" :
+                                    log.Action == "Видалення" ? "bg-danger" : "bg-primary";
+
+                <div class="d-flex position-relative mb-4">
+                    <div class="@colorClass rounded-circle position-relative z-1 mt-1 border border-white border-2" style="width: 16px; height: 16px; margin-left: 2px;"></div>
+                    <div class="ms-3">
+                        <p class="mb-1 fw-bold text-dark">@log.Action</p>
+                        <p class="text-muted small mb-1">@log.Description</p>
+                        <span class="text-secondary" style="font-size: 0.75rem;">@log.ChangeDate.ToString("dd.MM.yyyy, HH:mm") • @log.UserName</span>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="ms-4 text-muted small">Поки що немає жодних записів в історії. Спробуйте додати нове обладнання!</div>
+        }
+    </div>
+</div>
+    </div>
+</div>
+
+<style>
+    .transition-hover { transition: all 0.3s; }
+    .transition-hover:hover { 
+        transform: translateY(-5px); 
+        background-color: white !important; 
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    .bg-primary-subtle { background-color: #e7f1ff; }
+    .bg-warning-subtle { background-color: #fff9e6; }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const total = @(ViewBag.Total ?? 0);
+
+        const catData = {
+            labels: ["Комп'ютери", "Ноутбуки", "Проектори", "Принтери", "Монітори/ТВ", "Інше"],
+            data: [
+                @(ViewBag.Computers ?? 0), 
+                @(ViewBag.Laptops ?? 0), 
+                @(ViewBag.Projectors ?? 0), 
+                @(ViewBag.Printers ?? 0), 
+                @(ViewBag.TVs ?? 0), 
+                @(ViewBag.Others ?? 0)
+            ],
+            colors: ['#4285F4', '#34A853', '#0dcaf0', '#FBBC05', '#8A2BE2', '#6c757d']
+        };
+
+        const statData = {
+            labels: ["В роботі", "На ремонті", "Списане"],
+            data: [@(ViewBag.Active ?? 0), @(ViewBag.InRepair ?? 0), @(ViewBag.WrittenOff ?? 0)],
+            colors: ['#198754', '#ffc107', '#dc3545']
+        };
+
+        function updateLegend(dataset) {
+            let html = '<ul class="list-unstyled mb-0">';
+            for(let i = 0; i < dataset.labels.length; i++) {
+                let value = dataset.data[i];
+                let percent = total === 0 ? 0 : Math.round((value / total) * 100);
+                html += `
+                    <li class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <span class="rounded-circle d-inline-block me-3" style="width: 14px; height: 14px; background-color: ${dataset.colors[i]}"></span>
+                            <span class="text-secondary fw-semibold">${dataset.labels[i]}</span>
+                        </div>
+                        <div class="text-dark">
+                            ${value} <span class="text-muted small ms-1">(${percent}%)</span>
+                        </div>
+                    </li>`;
+            }
+            html += '</ul>';
+            document.getElementById('customLegend').innerHTML = html;
+        }
+
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        let myChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: catData.labels,
+                datasets: [{ data: catData.data, backgroundColor: catData.colors, borderWidth: 0, hoverOffset: 5 }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '70%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                let val = context.raw || 0;
+                                let pct = total === 0 ? 0 : Math.round((val / total) * 100);
+                                return ` ${label}: ${val} шт. (${pct}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        updateLegend(catData);
+
+        document.getElementById('chartSelector').addEventListener('change', function() {
+            let isCategory = this.value === 'categories';
+            let currentData = isCategory ? catData : statData;
+            document.getElementById('chartTitle').innerText = isCategory ? 'Статистика за категоріями' : 'Статистика за статусами';
+            myChart.data.labels = currentData.labels;
+            myChart.data.datasets[0].data = currentData.data;
+            myChart.data.datasets[0].backgroundColor = currentData.colors;
+            myChart.update();
+            updateLegend(currentData);
+        });
+    </script>
+}

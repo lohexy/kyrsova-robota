@@ -1,0 +1,62 @@
+{
+  "Equipments": [
+    {
+      "$type": "computer",
+      "Id": "6a54e5b0-4042-4798-8307-428d06bc8ce9",
+      "Name": "Dell Optiplex",
+      "InventoryNumber": "INV-001",
+      "Status": 0,
+      "ClassroomNumber": "101",
+      "NextMaintenanceDate": null,
+      "RepairNotes": null
+    },
+    {
+      "$type": "printer",
+      "Id": "cc6d88f4-d2d5-42b8-8229-c6852c901673",
+      "Name": "1",
+      "InventoryNumber": "PRT-001",
+      "Status": 0,
+      "ClassroomNumber": "3",
+      "NextMaintenanceDate": null,
+      "RepairNotes": null
+    }
+  ],
+  "ActivityLogs": [
+    {
+      "Id": "cfd3bddc-8ece-409e-822d-38c1da259399",
+      "Action": "Нове обладнання",
+      "Description": "Додано 1 (Інв. №: PRT-001) в аудиторію 3",
+      "ChangeDate": "2026-05-05T21:00:07.0941337+03:00",
+      "EquipmentId": "cc6d88f4-d2d5-42b8-8229-c6852c901673",
+      "EquipmentName": "1",
+      "InventoryNumber": "PRT-001",
+      "UserName": "Андрій (Адмін)"
+    }
+  ],
+  "Users": [
+    {
+      "Login": "admin",
+      "Password": "123",
+      "FullName": "Андрій (Адмін)",
+      "Role": 0
+    },
+    {
+      "Login": "mvo",
+      "Password": "123",
+      "FullName": "Сергій (МВО)",
+      "Role": 1
+    },
+    {
+      "Login": "user",
+      "Password": "123",
+      "FullName": "Викладач",
+      "Role": 2
+    }
+  ],
+  "Classrooms": [
+    {
+      "Number": "3",
+      "Description": "Додано автоматично при створенні обладнання"
+    }
+  ]
+}

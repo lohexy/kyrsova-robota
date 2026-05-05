@@ -12,7 +12,7 @@ public class InventoryService {
             existing.Name = updated.Name;
             existing.ClassroomNumber = updated.ClassroomNumber;
             existing.Status = updated.Status;
-            _db.HistoryLogs.Add($"{DateTime.Now}: Оновлено {existing.InventoryNumber}");
+            
         }
     }
     public void AddEquipment(Equipment newEquipment) {
@@ -22,7 +22,9 @@ public class InventoryService {
 
     newEquipment.Id = Guid.NewGuid();
 
+    
+
     _db.Equipments.Add(newEquipment);
-    _db.HistoryLogs.Add($"{DateTime.Now}: Додано нове обладнання {newEquipment.InventoryNumber}");
+   
 }
 }

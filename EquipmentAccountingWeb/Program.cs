@@ -5,14 +5,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- 1. РЕЄСТРАЦІЯ СЕРВІСІВ ---
 builder.Services.AddControllersWithViews();
-
-// Реєструємо твої класи
 builder.Services.AddSingleton(InventoryContext.Instance);
 builder.Services.AddScoped<InventoryService>();
 
-// Налаштування безпеки (Куки)
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options => 
     {
@@ -22,7 +18,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 var app = builder.Build();
 
-// --- 2. ПОЧАТКОВІ ДАНІ (SEED DATA) ---
 var db = InventoryContext.Instance;
 if (!db.Equipments.Any()) {
     var item = EquipmentFactory.Create("pc", "Dell Optiplex", "INV-001");
@@ -30,15 +25,12 @@ if (!db.Equipments.Any()) {
     db.Equipments.Add(item);
 }
 
-// --- 3. НАЛАШТУВАННЯ ОБРОБКИ ЗАПИТІВ (MIDDLEWARE) ---
-// ПОРЯДОК ТУТ ДУЖЕ ВАЖЛИВИЙ!
 app.UseStaticFiles();
 app.UseRouting();
 
-app.UseAuthentication(); // Хто ти? (Це має бути першим)
-app.UseAuthorization();  // Що тобі можна? (Це другим)
+app.UseAuthentication();
+app.UseAuthorization();
 
-// --- 4. МАРШРУТИ (ROUTES) ---
 app.MapControllerRoute(
     name: "list",
     pattern: "list",
@@ -52,5 +44,11 @@ app.MapControllerRoute(
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Lifetime.ApplicationStopping.Register(() => 
+{
+    Console.WriteLine("Зберігаємо дані перед виходом...");
+    EquipmentAccountingWeb.Data.InventoryContext.Instance.SaveData();
+});
 
 app.Run();

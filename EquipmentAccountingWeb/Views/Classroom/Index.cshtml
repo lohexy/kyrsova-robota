@@ -1,0 +1,141 @@
+@model IEnumerable<EquipmentAccountingWeb.Models.ClassroomViewModel>
+@{
+    ViewData["Title"] = "Приміщення";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">🚪 Аудиторії та приміщення</h2>
+        <p class="text-muted">Перегляд обладнання з розбивкою по кабінетах</p>
+    </div>
+</div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Список аудиторій</h2>
+    @if (User.IsInRole("Admin")){
+    <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addClassroomModal">
+        <i class="bi bi-plus-lg me-2"></i> Додати аудиторію
+    </button>
+    }
+</div>
+
+<div class="modal fade" id="addClassroomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Нова аудиторія</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Classroom" asp-action="Create" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Номер аудиторії</label>
+                        <input name="Number" type="text" class="form-control rounded-3" placeholder="Наприклад: 301" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Назва/Опис</label>
+                        <input name="Description" type="text" class="form-control rounded-3" placeholder="Наприклад: Кафедра ІТ">
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Скасувати</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Зберегти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <h4>🤷‍♂️ Немає даних</h4>
+            <p>Ще не створено жодної аудиторії.</p>
+        </div>
+    }
+    else
+    {
+        <div class="accordion accordion-flush" id="classroomsAccordion">
+            @{ var index = 0; }
+            @foreach (var room in Model)
+            {
+                var targetId = "flush-collapse" + index;
+                var headingId = "flush-heading" + index;
+                var totalItems = room.Equipments.Count;
+                var brokenItems = room.Equipments.Count(e => e.Status != EquipmentAccountingWeb.Models.EquipmentStatus.Active);
+
+                <div class="accordion-item border rounded-3 mb-3 shadow-sm">
+                    <h2 class="accordion-header" id="@headingId">
+                        <button class="accordion-button collapsed fw-bold rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#@targetId" aria-expanded="false" aria-controls="@targetId">
+                            <span class="fs-5 me-3">Аудиторія @room.Number</span>
+                            @if(!string.IsNullOrEmpty(room.Description)){
+                                <span class="text-muted fw-normal me-3">(@room.Description)</span>
+                            }
+                            <span class="badge bg-primary rounded-pill me-2">Всього: @totalItems</span>
+                            @if (brokenItems > 0)
+                            {
+                                <span class="badge bg-danger rounded-pill">Проблемних: @brokenItems</span>
+                            }
+                        </button>
+                    </h2>
+                    <div id="@targetId" class="accordion-collapse collapse" aria-labelledby="@headingId" data-bs-parent="#classroomsAccordion">
+                        <div class="accordion-body bg-light rounded-bottom-3">
+                            
+                            @if(totalItems == 0)
+                            {
+                                <div class="text-muted text-center py-3">В цій аудиторії поки немає обладнання.</div>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Інв. №</th>
+                                                <th>Назва</th>
+                                                <th>Статус</th>
+                                                <th class="text-end">Дії</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in room.Equipments)
+                                            {
+                                                <tr>
+                                                    <td class="text-muted small">@item.InventoryNumber</td>
+                                                    <td class="fw-bold">@item.Name</td>
+                                                    <td>
+                                                        @if (item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.Active) {
+                                                            <span class="badge bg-success-subtle text-success">Справне</span>
+                                                        } else if (item.Status == EquipmentAccountingWeb.Models.EquipmentStatus.InRepair) {
+                                                            <span class="badge bg-warning-subtle text-warning">В ремонті</span>
+                                                        } else {
+                                                            <span class="badge bg-danger-subtle text-danger">Списано</span>
+                                                        }
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <a asp-controller="Equipment" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">
+                                                            ✏️ Редагувати
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                index++;
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .bg-success-subtle { background-color: #d1e7dd; }
+    .bg-warning-subtle { background-color: #fff3cd; }
+    .bg-danger-subtle { background-color: #f8d7da; }
+    .accordion-button:focus { box-shadow: none; }
+    .accordion-button:not(.collapsed) { background-color: #f8f9fa; color: #0d6efd; }
+</style>
