@@ -18,7 +18,6 @@ namespace EquipmentAccountingWeb.Controllers
 
         public IActionResult Index()
         {
-            // Беремо всі аудиторії і шукаємо для кожної її обладнання
             var viewModels = _db.Classrooms
                 .Select(c => new ClassroomViewModel
                 {
@@ -35,7 +34,6 @@ namespace EquipmentAccountingWeb.Controllers
         [HttpPost]
         public IActionResult Create(string Number, string Description)
         {
-            // Перевіряємо, чи передали номер і чи немає вже такої аудиторії
             if (!string.IsNullOrEmpty(Number) && !_db.Classrooms.Any(c => c.Number == Number))
             {
                 _db.Classrooms.Add(new Classroom 
@@ -44,7 +42,6 @@ namespace EquipmentAccountingWeb.Controllers
                     Description = Description 
                 });
                 
-                // Зберігаємо у JSON!
                 _db.SaveData();
             }
 

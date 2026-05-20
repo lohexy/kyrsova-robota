@@ -41,12 +41,12 @@ namespace EquipmentAccountingTests
         public void Complete_Get_ReturnsView_WhenEquipmentExists()
         {
             var id = Guid.NewGuid();
-            _context.Equipments.Add(new Equipment { Id = id, Name = "Test" });
+            _context.Equipments.Add(new Computer { Id = id, Name = "Test" });
 
             var result = _controller.Complete(id);
 
             var viewResult = Assert.IsType<ViewResult>(result);
-            var model = Assert.IsType<Equipment>(viewResult.Model);
+            var model = Assert.IsType<Computer>(viewResult.Model);
             Assert.Equal(id, model.Id);
         }
 
@@ -54,10 +54,10 @@ namespace EquipmentAccountingTests
         public void Complete_Post_UpdatesStatusToActive()
         {
             var id = Guid.NewGuid();
-            var equipment = new Equipment { Id = id, Status = EquipmentStatus.InRepair };
+            var equipment = new Computer { Id = id, Status = EquipmentStatus.InRepair };
             _context.Equipments.Add(equipment);
 
-            var model = new Equipment { Id = id, Status = EquipmentStatus.Active, RepairNotes = "Fixed" };
+            var model = new Computer { Id = id, Status = EquipmentStatus.Active, RepairNotes = "Fixed" };
 
             _controller.Complete(model);
 
@@ -69,8 +69,8 @@ namespace EquipmentAccountingTests
         public void Complete_Post_ClearsMaintenanceDate_WhenActive()
         {
             var id = Guid.NewGuid();
-            _context.Equipments.Add(new Equipment { Id = id, NextMaintenanceDate = DateTime.Now });
-            var model = new Equipment { Id = id, Status = EquipmentStatus.Active };
+            _context.Equipments.Add(new Computer { Id = id, NextMaintenanceDate = DateTime.Now });
+            var model = new Computer { Id = id, Status = EquipmentStatus.Active };
 
             _controller.Complete(model);
 
@@ -82,8 +82,8 @@ namespace EquipmentAccountingTests
         public void Complete_Post_RedirectsToIndex()
         {
             var id = Guid.NewGuid();
-            _context.Equipments.Add(new Equipment { Id = id });
-            var model = new Equipment { Id = id, Status = EquipmentStatus.Active };
+            _context.Equipments.Add(new Computer { Id = id });
+            var model = new Computer { Id = id, Status = EquipmentStatus.Active };
 
             var result = _controller.Complete(model);
 
@@ -102,7 +102,7 @@ namespace EquipmentAccountingTests
         [Fact]
         public void Complete_Post_ReturnsNotFound_IfEquipmentMissingInDb()
         {
-            var result = _controller.Complete(new Equipment { Id = Guid.NewGuid() });
+            var result = _controller.Complete(new Computer { Id = Guid.NewGuid() });
 
             Assert.IsType<NotFoundResult>(result);
         }
@@ -111,10 +111,10 @@ namespace EquipmentAccountingTests
         public void Complete_Post_SavesRepairNotes()
         {
             var id = Guid.NewGuid();
-            _context.Equipments.Add(new Equipment { Id = id });
+            _context.Equipments.Add(new Computer { Id = id });
             string note = "Checked everything";
 
-            _controller.Complete(new Equipment { Id = id, Status = EquipmentStatus.Active, RepairNotes = note });
+            _controller.Complete(new Computer { Id = id, Status = EquipmentStatus.Active, RepairNotes = note });
 
             Assert.Equal(note, _context.Equipments.First(e => e.Id == id).RepairNotes);
         }
@@ -123,8 +123,8 @@ namespace EquipmentAccountingTests
         public void Index_FiltersOutActiveEquipmentWithoutDate()
         {
             _context.Equipments.Clear();
-            _context.Equipments.Add(new Equipment { Status = EquipmentStatus.Active, NextMaintenanceDate = null });
-            _context.Equipments.Add(new Equipment { Status = EquipmentStatus.InRepair });
+            _context.Equipments.Add(new Computer { Status = EquipmentStatus.Active, NextMaintenanceDate = null });
+            _context.Equipments.Add(new Computer { Status = EquipmentStatus.InRepair });
 
             var result = _controller.Index() as ViewResult;
             var model = result.Model as System.Collections.Generic.List<Equipment>;

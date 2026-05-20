@@ -12,7 +12,7 @@ public enum EquipmentStatus { Active, InRepair, WrittenOff }
 [JsonDerivedType(typeof(Projector), "projector")]
 [JsonDerivedType(typeof(TV), "tv")]
 [JsonDerivedType(typeof(OtherEquipment), "other")]
-public class Equipment 
+public abstract class Equipment 
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; }
